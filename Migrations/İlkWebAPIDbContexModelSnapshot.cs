@@ -73,6 +73,73 @@ namespace WebAppi.Migrations
 
                     b.ToTable("Kulanıcılars");
                 });
+
+            modelBuilder.Entity("WebAppi.MOSALS.stok", b =>
+                {
+                    b.Property<int>("stok_id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("stok_id"));
+
+                    b.Property<decimal>("fiyat")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("kategori_id")
+                        .HasColumnType("int");
+
+                    b.Property<int>("stok_miktari")
+                        .HasColumnType("int");
+
+                    b.Property<string>("urun_adi")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("stok_id");
+
+                    b.ToTable("stoks");
+                });
+
+            modelBuilder.Entity("WebAppi.MOSALS.Ürünler", b =>
+                {
+                    b.Property<int>("UrunId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("UrunId"));
+
+                    b.Property<int>("KategorId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("KategorilersKategoriId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UrunAdi")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("UrunId");
+
+                    b.HasIndex("KategorilersKategoriId");
+
+                    b.ToTable("Urunlers");
+                });
+
+            modelBuilder.Entity("WebAppi.MOSALS.Ürünler", b =>
+                {
+                    b.HasOne("WebAppi.MOSALS.Kategoriler", "Kategorilers")
+                        .WithMany("Urunlers")
+                        .HasForeignKey("KategorilersKategoriId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Kategorilers");
+                });
+
+            modelBuilder.Entity("WebAppi.MOSALS.Kategoriler", b =>
+                {
+                    b.Navigation("Urunlers");
+                });
 #pragma warning restore 612, 618
         }
     }

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using WebAppi.DATA;
 using WebAppi.MOSALS;
+using WebAppi.RepositoryPattern;
 
 namespace WebAppi.Controllers
 {
@@ -11,12 +12,14 @@ namespace WebAppi.Controllers
     public class ValuesController : ControllerBase
     {
 
-
+        private readonly IRepository<Kategoriler> _kategorilerRepository;
         private readonly İlkWebAPIDbContex _dbContex;
 
-        public ValuesController(İlkWebAPIDbContex contex)
+        public ValuesController(İlkWebAPIDbContex contex,
+            IRepository<Kategoriler> kategorilerRepository)
         {
             _dbContex = contex;
+            _kategorilerRepository = kategorilerRepository;
         }
         [HttpPost]
         public async Task<IActionResult> KategoriEkle(Kategoriler Kategori)
@@ -25,7 +28,8 @@ namespace WebAppi.Controllers
             {
                 return BadRequest();
             }
-            _dbContex.Kategorilers.Add(Kategori);
+
+            await _kategorilerRepository.AddAsync(Kategori);
             await _dbContex.SaveChangesAsync();
 
             return Ok(Kategori);
@@ -34,8 +38,11 @@ namespace WebAppi.Controllers
         public async Task<IActionResult> KategoriGetir()
         {
 
-            var kategori = await _dbContex.Kategorilers.ToListAsync();
-            return Ok(kategori);
+            var kategoriler = await _kategorilerRepository
+                .GetAll()
+                .ToListAsync();
+
+            return Ok(kategoriler);
 
         }
         [HttpGet("getKategoriById")]
@@ -56,26 +63,27 @@ namespace WebAppi.Controllers
             {
                 return BadRequest();
             }
-            var kategoriDb = await _dbContex.Kategorilers.FindAsync(KategoriId);
+            var kategoriDb = await _kategorilerRepository
+                .GetByIdAsync(KategoriId);
             if (kategoriDb == null)
             {
                 return NotFound();
             }
             kategoriDb.KategoriAdi = guncelleKategori.KategoriAdi;
             await _dbContex.SaveChangesAsync();
-            return NoContent();
+            return Ok(kategoriDb);
         }
         [HttpDelete]
         public async Task<IActionResult> kategoriSil(int KategoriId)
         {
-            var kategoriDb = await _dbContex.Kategorilers.FindAsync(KategoriId);
-            if(kategoriDb == null)
+            var kategori = await _kategorilerRepository.GetByIdAsync(KategoriId);
+            if (kategori == null)
             {
                 return NotFound();
             }
-            _dbContex.Kategorilers.Remove(kategoriDb);
+            _kategorilerRepository.Delete(kategori);
             await _dbContex.SaveChangesAsync();
-            return Ok(kategoriDb);
+            return Ok(kategori);
         }
     }
 }

@@ -12,5 +12,8 @@ namespace WebAppi.DATA
         }
         public DbSet<WebAppi.MOSALS.kulanıcılar> Kulanıcılars {  get; set; }
         public DbSet<WebAppi.MOSALS.Kategoriler> Kategorilers { get; set; }
+        public DbSet<WebAppi.MOSALS.Urunler >Urunlers { get; set; }
+        public DbSet<WebAppi.MOSALS.stok> stoks { get; set; }
+        public object Urunler { get; internal set; }
     }
 }
